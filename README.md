@@ -6,16 +6,25 @@ AIによるE2Eテスト自動化の検証用に作られた、意図的なバグ
 ## 起動方法
 
 ```bash
-docker compose up --build -d
+make up        # コンテナをバックグラウンド起動
 ```
 
 http://localhost:4000 でアクセスできます。
 
-停止する場合:
+### Makeコマンド一覧
 
-```bash
-docker compose down
-```
+| コマンド | 説明 |
+|---|---|
+| `make build` | イメージをビルド |
+| `make up` | コンテナをバックグラウンド起動 |
+| `make down` | コンテナを停止・削除 |
+| `make restart` | コンテナを再起動 |
+| `make logs` | ログをリアルタイム表示 |
+| `make ps` | コンテナ一覧を表示 |
+| `make clean` | コンテナ・イメージ・ボリュームを全削除 |
+| `make rebuild` | リビルドして起動 |
+| `make shell` | コンテナ内にシェル接続 |
+| `make up-bug` | バグモード有効で起動 |
 
 ## 技術スタック
 
@@ -68,6 +77,7 @@ docker compose down
 ```
 ├── Dockerfile
 ├── docker-compose.yml
+├── Makefile               # Docker操作用Makeコマンド
 ├── package.json
 ├── server.js              # Express サーバー（API + 静的ファイル配信）
 └── public/
