@@ -52,68 +52,6 @@ nav a {
 }
 nav a:hover { color: white; text-decoration: none; }
 
-/* ===== Bug Toggle Switch ===== */
-.bug-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.bug-label {
-  font-size: 0.85rem;
-  color: #94a3b8;
-}
-
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 44px;
-  height: 24px;
-}
-
-.switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: #475569;
-  border-radius: 24px;
-  transition: 0.3s;
-}
-
-.slider:before {
-  content: '';
-  position: absolute;
-  height: 18px;
-  width: 18px;
-  left: 3px;
-  bottom: 3px;
-  background: white;
-  border-radius: 50%;
-  transition: 0.3s;
-}
-
-input:checked + .slider { background: #ef4444; }
-input:checked + .slider:before { transform: translateX(20px); }
-
-/* ===== Bug Banner ===== */
-.bug-banner {
-  background: #ef4444;
-  color: white;
-  text-align: center;
-  padding: 8px;
-  font-size: 0.85rem;
-  font-weight: 500;
-  display: none;
-}
-
-body.bug-mode .bug-banner { display: block; }
-
 /* ===== Main ===== */
 main {
   max-width: 1200px;

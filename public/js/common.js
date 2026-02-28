@@ -15,16 +15,8 @@
  */
 
 // ===== バグモード管理 =====
-const BUG_MODE_KEY = 'bugMode';
-
 function isBugMode() {
-  return localStorage.getItem(BUG_MODE_KEY) === 'true';
-}
-
-function toggleBugMode() {
-  const current = isBugMode();
-  localStorage.setItem(BUG_MODE_KEY, String(!current));
-  location.reload();
+  return window.__BUG_MODE__ === true;
 }
 
 // ===== カート管理 =====
@@ -125,11 +117,5 @@ document.addEventListener('DOMContentLoaded', () => {
   if (isBugMode()) {
     document.body.classList.add('bug-mode');
   }
-
-  const toggle = document.getElementById('bug-toggle');
-  if (toggle) {
-    toggle.checked = isBugMode();
-  }
-
   updateCartCount();
 });

@@ -4,6 +4,14 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+
+const BUG_MODE = process.env.BUG_MODE === 'true';
+
+app.get('/js/config.js', (req, res) => {
+  res.type('application/javascript');
+  res.send(`window.__BUG_MODE__=${JSON.stringify(BUG_MODE)};`);
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 const products = [

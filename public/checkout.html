@@ -14,17 +14,8 @@
         <a href="/">商品一覧</a>
         <a href="/cart.html">カート(<span id="cart-count">0</span>)</a>
       </nav>
-      <div class="bug-toggle">
-        <label class="switch">
-          <input type="checkbox" id="bug-toggle" onchange="toggleBugMode()">
-          <span class="slider"></span>
-        </label>
-        <span class="bug-label">バグモード</span>
-      </div>
     </div>
   </header>
-
-  <div class="bug-banner">バグモードが有効です - 意図的なバグが含まれています</div>
 
   <main>
     <h1 class="page-title">チェックアウト</h1>
@@ -72,6 +63,7 @@
     <p>BuggyMart - E2Eテスト検証用ECサイト</p>
   </footer>
 
+  <script src="/js/config.js"></script>
   <script src="/js/common.js"></script>
   <script>
     function renderCheckout() {

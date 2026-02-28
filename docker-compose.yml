@@ -7,3 +7,4 @@ services:
       - ./public:/app/public
     environment:
       - NODE_ENV=development
+      - BUG_MODE=${BUG_MODE:-false}
