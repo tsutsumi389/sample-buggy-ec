@@ -1,0 +1,12 @@
+{
+  "name": "sample-buggy-ec",
+  "version": "1.0.0",
+  "description": "E2Eテスト検証用のバグ入りECサイト",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

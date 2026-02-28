@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>商品詳細 - BuggyMart</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="logo">BuggyMart</a>
+      <nav>
+        <a href="/">商品一覧</a>
+        <a href="/cart.html">カート(<span id="cart-count">0</span>)</a>
+      </nav>
+      <div class="bug-toggle">
+        <label class="switch">
+          <input type="checkbox" id="bug-toggle" onchange="toggleBugMode()">
+          <span class="slider"></span>
+        </label>
+        <span class="bug-label">バグモード</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="bug-banner">バグモードが有効です - 意図的なバグが含まれています</div>
+
+  <main>
+    <div id="product-detail"></div>
+  </main>
+
+  <footer>
+    <p>BuggyMart - E2Eテスト検証用ECサイト</p>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script>
+    let currentProduct = null;
+    let quantity = 1;
+
+    async function loadProduct() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      if (!id) {
+        document.getElementById('product-detail').innerHTML = '<p>商品が見つかりません。</p>';
+        return;
+      }
+
+      const res = await fetch('/api/products/' + id);
+      if (!res.ok) {
+        document.getElementById('product-detail').innerHTML = '<p>商品が見つかりません。</p>';
+        return;
+      }
+
+      currentProduct = await res.json();
+      document.title = currentProduct.name + ' - BuggyMart';
+      renderProduct();
+    }
+
+    function renderProduct() {
+      const p = currentProduct;
+      const isOutOfStock = p.stock === 0;
+      const canAdd = !isOutOfStock || isBugMode(); // BUG-004
+
+      let stockHtml;
+      if (isOutOfStock && !isBugMode()) {
+        stockHtml = '<span class="stock-badge out-of-stock">在庫切れ</span>';
+      } else {
+        stockHtml = '<span class="stock-badge in-stock">在庫あり (' + p.stock + ')</span>';
+      }
+
+      let buttonHtml;
+      if (canAdd) {
+        buttonHtml = '<button class="btn btn-primary" onclick="handleAddToCart()" style="width:100%">カートに追加</button>';
+      } else {
+        buttonHtml = '<button class="btn btn-disabled" disabled style="width:100%">売り切れ</button>';
+      }
+
+      document.getElementById('product-detail').innerHTML = `
+        <div class="product-detail">
+          <div class="product-detail-image" style="background:${p.color}">${p.emoji}</div>
+          <div>
+            <h1 class="product-detail-name">${p.name}</h1>
+            <div class="product-detail-price">${formatPrice(p.price)}</div>
+            <p class="product-detail-description">${p.description}</p>
+            ${stockHtml}
+            <div class="quantity-control">
+              <label>数量:</label>
+              <button onclick="changeQuantity(-1)">-</button>
+              <input type="number" id="quantity" value="1" min="1" max="99">
+              <button onclick="changeQuantity(1)">+</button>
+            </div>
+            ${buttonHtml}
+            <br><br>
+            <a href="/" style="color:#64748b">← 商品一覧に戻る</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function changeQuantity(delta) {
+      const input = document.getElementById('quantity');
+      quantity = Math.max(1, (parseInt(input.value) || 1) + delta);
+      input.value = quantity;
+    }
+
+    function handleAddToCart() {
+      const input = document.getElementById('quantity');
+      quantity = parseInt(input.value) || 1;
+      if (currentProduct) {
+        addToCart(currentProduct, quantity);
+      }
+    }
+
+    loadProduct();
+  </script>
+</body>
+</html>

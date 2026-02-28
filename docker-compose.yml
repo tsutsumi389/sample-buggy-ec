@@ -1,0 +1,9 @@
+services:
+  web:
+    build: .
+    ports:
+      - "4000:3000"
+    volumes:
+      - ./public:/app/public
+    environment:
+      - NODE_ENV=development

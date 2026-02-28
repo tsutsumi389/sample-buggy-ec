@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BuggyMart - 商品一覧</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="logo">BuggyMart</a>
+      <nav>
+        <a href="/">商品一覧</a>
+        <a href="/cart.html">カート(<span id="cart-count">0</span>)</a>
+      </nav>
+      <div class="bug-toggle">
+        <label class="switch">
+          <input type="checkbox" id="bug-toggle" onchange="toggleBugMode()">
+          <span class="slider"></span>
+        </label>
+        <span class="bug-label">バグモード</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="bug-banner">バグモードが有効です - 意図的なバグが含まれています</div>
+
+  <main>
+    <h1 class="page-title">商品一覧</h1>
+
+    <div class="controls">
+      <input type="text" class="search-input" id="search" placeholder="商品を検索...">
+      <select class="sort-select" id="sort">
+        <option value="default">並び替え</option>
+        <option value="price-asc">価格: 安い順</option>
+        <option value="price-desc">価格: 高い順</option>
+        <option value="name">名前順</option>
+      </select>
+    </div>
+
+    <div class="product-grid" id="product-grid"></div>
+  </main>
+
+  <footer>
+    <p>BuggyMart - E2Eテスト検証用ECサイト</p>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script>
+    let allProducts = [];
+
+    async function loadProducts() {
+      const res = await fetch('/api/products');
+      allProducts = await res.json();
+      renderProducts(allProducts);
+    }
+
+    function renderProducts(products) {
+      const grid = document.getElementById('product-grid');
+      grid.innerHTML = products.map(p => `
+        <div class="product-card" data-id="${p.id}">
+          <div class="product-image" style="background:${p.color}">${p.emoji}</div>
+          <div class="product-info">
+            <div class="product-name" title="${p.name}">${p.name}</div>
+            <div class="product-price">${formatPrice(p.price)}</div>
+            ${renderStockBadge(p)}
+            ${renderAddButton(p)}
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.product-card').forEach(card => {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.btn')) return;
+          window.location.href = '/product.html?id=' + card.dataset.id;
+        });
+      });
+    }
+
+    function renderStockBadge(product) {
+      if (product.stock === 0) {
+        return '<span class="stock-badge out-of-stock">在庫切れ</span>';
+      }
+      return '<span class="stock-badge in-stock">在庫あり (' + product.stock + ')</span>';
+    }
+
+    function renderAddButton(product) {
+      if (product.stock === 0 && !isBugMode()) {
+        return '<button class="btn btn-disabled" disabled>売り切れ</button>';
+      }
+      // BUG-004: バグモードでは在庫切れでもカート追加可能
+      return '<button class="btn btn-primary" onclick="event.stopPropagation(); handleAddToCart(' + product.id + ')">カートに追加</button>';
+    }
+
+    function handleAddToCart(productId) {
+      const product = allProducts.find(p => p.id === productId);
+      if (product) addToCart(product);
+    }
+
+    // 検索
+    document.getElementById('search').addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase();
+      const filtered = allProducts.filter(p =>
+        p.name.toLowerCase().includes(query) ||
+        p.description.toLowerCase().includes(query)
+      );
+      renderProducts(filtered);
+    });
+
+    // ソート
+    document.getElementById('sort').addEventListener('change', (e) => {
+      let sorted = [...allProducts];
+      switch (e.target.value) {
+        case 'price-asc':
+          if (isBugMode()) {
+            // BUG-005: 文字列としてソート（数値ではなく辞書順）
+            sorted.sort((a, b) => String(a.price).localeCompare(String(b.price)));
+          } else {
+            sorted.sort((a, b) => a.price - b.price);
+          }
+          break;
+        case 'price-desc':
+          if (isBugMode()) {
+            sorted.sort((a, b) => String(b.price).localeCompare(String(a.price)));
+          } else {
+            sorted.sort((a, b) => b.price - a.price);
+          }
+          break;
+        case 'name':
+          sorted.sort((a, b) => a.name.localeCompare(b.name));
+          break;
+      }
+      renderProducts(sorted);
+    });
+
+    loadProducts();
+  </script>
+</body>
+</html>

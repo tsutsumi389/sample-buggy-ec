@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>注文完了 - BuggyMart</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="logo">BuggyMart</a>
+      <nav>
+        <a href="/">商品一覧</a>
+        <a href="/cart.html">カート(<span id="cart-count">0</span>)</a>
+      </nav>
+      <div class="bug-toggle">
+        <label class="switch">
+          <input type="checkbox" id="bug-toggle" onchange="toggleBugMode()">
+          <span class="slider"></span>
+        </label>
+        <span class="bug-label">バグモード</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="bug-banner">バグモードが有効です - 意図的なバグが含まれています</div>
+
+  <main>
+    <div class="order-complete" id="order-complete"></div>
+  </main>
+
+  <footer>
+    <p>BuggyMart - E2Eテスト検証用ECサイト</p>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script>
+    function renderOrderComplete() {
+      const el = document.getElementById('order-complete');
+      const order = JSON.parse(localStorage.getItem('lastOrder') || 'null');
+
+      if (!order) {
+        el.innerHTML = `
+          <div class="order-complete-icon">&#10068;</div>
+          <h1>注文情報が見つかりません</h1>
+          <p>注文が完了していないか、既に表示済みです。</p>
+          <br>
+          <a href="/" class="btn btn-primary">トップページへ</a>
+        `;
+        return;
+      }
+
+      // BUG-009: バグモードでは注文番号が常に固定値
+      let orderNumber;
+      if (isBugMode()) {
+        orderNumber = '000000';
+      } else {
+        orderNumber = Math.random().toString(36).substring(2, 8).toUpperCase();
+      }
+
+      let itemsHtml = order.items.map(item =>
+        '<div style="display:flex;justify-content:space-between;padding:4px 0">' +
+        '<span>' + item.emoji + ' ' + item.name + ' x ' + item.quantity + '</span>' +
+        '<span>' + formatPrice(item.price * item.quantity) + '</span>' +
+        '</div>'
+      ).join('');
+
+      el.innerHTML = `
+        <div class="order-complete-icon">&#9989;</div>
+        <h1>ご注文ありがとうございます！</h1>
+        <p>ご注文を受け付けました。確認メールをお送りします。</p>
+        <div class="order-number">
+          注文番号: <strong>#${orderNumber}</strong>
+        </div>
+        <div style="text-align:left;margin-top:24px;padding:16px;background:#f8fafc;border-radius:8px">
+          <h3 style="margin-bottom:12px">注文詳細</h3>
+          ${itemsHtml}
+          <hr style="margin:12px 0;border:none;border-top:1px solid #e2e8f0">
+          <div style="display:flex;justify-content:space-between">
+            <span>小計</span><span>${formatPrice(order.subtotal)}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:4px">
+            <span>消費税</span><span>${formatPrice(order.tax)}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:4px;font-weight:bold;font-size:1.1rem">
+            <span>合計</span><span>${formatPrice(order.total)}</span>
+          </div>
+        </div>
+        <br>
+        <a href="/" class="btn btn-primary">トップページへ戻る</a>
+      `;
+    }
+
+    renderOrderComplete();
+  </script>
+</body>
+</html>

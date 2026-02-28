@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>カート - BuggyMart</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="/" class="logo">BuggyMart</a>
+      <nav>
+        <a href="/">商品一覧</a>
+        <a href="/cart.html">カート(<span id="cart-count">0</span>)</a>
+      </nav>
+      <div class="bug-toggle">
+        <label class="switch">
+          <input type="checkbox" id="bug-toggle" onchange="toggleBugMode()">
+          <span class="slider"></span>
+        </label>
+        <span class="bug-label">バグモード</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="bug-banner">バグモードが有効です - 意図的なバグが含まれています</div>
+
+  <main>
+    <h1 class="page-title">ショッピングカート</h1>
+    <div id="cart-content"></div>
+  </main>
+
+  <footer>
+    <p>BuggyMart - E2Eテスト検証用ECサイト</p>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script>
+    function renderCart() {
+      const cart = getCart();
+      const container = document.getElementById('cart-content');
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="cart-container">
+            <div class="cart-empty">
+              <div class="cart-empty-icon">🛒</div>
+              <p>カートは空です</p>
+              <br>
+              <a href="/" class="btn btn-primary">商品を探す</a>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      const tax = Math.floor(subtotal * 0.1);
+      // BUG-001: バグモードでは消費税が合計に含まれない
+      const total = isBugMode() ? subtotal : subtotal + tax;
+
+      let rowsHtml = '';
+      cart.forEach((item, index) => {
+        // BUG-002: バグモードでは小計が単価のまま（数量を掛けない）
+        const itemSubtotal = isBugMode() ? item.price : item.price * item.quantity;
+
+        rowsHtml += `
+          <tr>
+            <td><div class="cart-item-image" style="background:${item.color}">${item.emoji}</div></td>
+            <td class="cart-item-name">${item.name}</td>
+            <td>${formatPrice(item.price)}</td>
+            <td>
+              <input type="number" class="cart-quantity" value="${item.quantity}"
+                min="1" max="99" onchange="handleQuantityChange(${index}, this.value)">
+            </td>
+            <td>${formatPrice(itemSubtotal)}</td>
+            <td><button class="btn-remove" onclick="handleRemove(${index})">削除</button></td>
+          </tr>
+        `;
+      });
+
+      container.innerHTML = `
+        <div class="cart-container">
+          <table class="cart-table">
+            <thead>
+              <tr>
+                <th>商品</th>
+                <th>商品名</th>
+                <th>単価</th>
+                <th>数量</th>
+                <th>小計</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div class="cart-summary">
+            <div class="cart-summary-row">
+              <span>小計</span>
+              <span>${formatPrice(subtotal)}</span>
+            </div>
+            <div class="cart-summary-row">
+              <span>消費税 (10%)</span>
+              <span>${formatPrice(tax)}</span>
+            </div>
+            <div class="cart-summary-row total">
+              <span>合計</span>
+              <span>${formatPrice(total)}</span>
+            </div>
+          </div>
+          <div class="cart-actions">
+            <a href="/" class="btn" style="border:1px solid #d1d5db">買い物を続ける</a>
+            <a href="/checkout.html" class="btn btn-primary">レジに進む</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleQuantityChange(index, value) {
+      const qty = parseInt(value) || 1;
+      updateCartItemQuantity(index, qty);
+      renderCart();
+    }
+
+    function handleRemove(index) {
+      removeFromCart(index);
+      renderCart();
+    }
+
+    renderCart();
+  </script>
+</body>
+</html>
